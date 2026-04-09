@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Home</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body id="body">
+
+<div class="topbar">
+    <h2>🏠 Smart Home</h2>
+    <div>
+        <button onclick="toggleMode()">🌙 / ☀️</button>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+
+<h2 id="info">Loading...</h2>
+
+<div class="grid">
+    <div class="card" data-device="Light">
+        <h3>Light</h3>
+        <p class="status">OFF</p>
+        <button onclick="toggleDevice('Light')">ON / OFF</button>
+        <button onclick="autoDevice('Light')">Auto</button>
+    </div>
+
+    <div class="card" data-device="Fan">
+        <h3>Fan</h3>
+        <p class="status">OFF</p>
+        <button onclick="toggleDevice('Fan')">ON /OFF</button>
+        <button onclick="autoDevice('Fan')">Auto OFF</button>
+    </div>
+
+    <div class="card" data-device="AC">
+        <h3>AC</h3>
+        <p class="status">OFF</p>
+        <button onclick="toggleDevice('AC')">ON / OFF</button>
+        <button onclick="autoDevice('AC')">Auto OFF</button>
+    </div>
+</div>
+
+<div class="history"></div>
+
+</div>
+
+<script>
+// THEME
+function toggleMode(){
+    const body=document.body;
+    body.classList.toggle("dark");
+    localStorage.setItem("mode", body.classList.contains("dark"));
+}
+
+// LOAD THEME
+window.onload=()=>{
+    if(localStorage.getItem("mode")=="true"){
+        document.body.classList.add("dark");
+    }
+    start();
+};
+
+// TOGGLE DEVICE
+function toggleDevice(d){
+    fetch(`/api/toggle/${d}`).then(refresh);
+}
+
+// AUTO
+function autoDevice(d){
+    fetch(`/api/auto/${d}`).then(refresh);
+}
+
+// REFRESH UI
+function refresh(){
+    fetch('/api/status')
+    .then(res=>res.json())
+    .then(data=>{
+        document.getElementById("info").innerText =
+        `🌡 ${data.temperature.toFixed(1)}°C | 🕒 ${data.time}`;
+
+        document.querySelectorAll(".card").forEach(card=>{
+            let d=card.dataset.device;
+            let s=data.devices[d];
+            let el=card.querySelector(".status");
+            el.innerText=s?"ON":"OFF";
+            el.className="status "+(s?"on":"off");
+        });
+
+        let h=document.querySelector(".history");
+        h.innerHTML="<h3>Activity</h3>";
+        data.history.forEach(x=>h.innerHTML+=`<p>${x}</p>`);
+    });
+}
+
+// REAL-TIME LOOP
+function start(){
+    setInterval(refresh,2000);
+}
+</script>
+
+</body>
+</html>

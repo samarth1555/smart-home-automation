@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body id="body">
+
+<div class="topbar">
+    <h2> Smart Home</h2>
+    <button onclick="toggleMode()">🌙 / ☀️</button>
+</div>
+
+<div class="login-container">
+
+    <div class="login-card">
+        <h2>Welcome Back</h2>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+
+            <button class="login-btn">Login</button>
+        </form>
+
+        <p class="hint">Use: admin / 1234</p>
+    </div>
+
+</div>
+
+<script>
+// THEME TOGGLE
+function toggleMode(){
+    const body = document.body;
+    body.classList.toggle("dark");
+
+    localStorage.setItem("mode",
+        body.classList.contains("dark") ? "dark" : "light");
+}
+
+// LOAD SAVED THEME
+window.onload = () => {
+    if(localStorage.getItem("mode") === "dark"){
+        document.body.classList.add("dark");
+    }
+};
+</script>
+
+</body>
+</html>
